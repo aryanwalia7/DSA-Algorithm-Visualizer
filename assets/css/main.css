@@ -352,6 +352,11 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
   font-size: 0.75rem;
   color: var(--text-faint);
 }
+.code-panel__head select {
+  padding: 4px 8px;
+  font-size: 0.72rem;
+  min-width: auto;
+}
 .code-panel pre {
   margin: 0;
   padding: 16px;

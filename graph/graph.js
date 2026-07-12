@@ -24,6 +24,8 @@ const els = {
   stage: document.getElementById('stage'),
   log: document.getElementById('log'),
   code: document.getElementById('codeBlock'),
+  codeFileLabel: document.getElementById('codeFileLabel'),
+  lang: document.getElementById('langSelect'),
   badges: document.getElementById('badges'),
   progress: document.getElementById('progressLabel'),
 };
@@ -308,7 +310,8 @@ function finalizePath(steps, parent, start, goal, visited, treeEdges, extra = ''
 
 const ALGORITHMS = {
   BFS: { name: 'Breadth-First Search', needsGoal: true, run: (s, g) => runBFS(s, g), best: 'O(V + E)', avg: 'O(V + E)', worst: 'O(V + E)',
-    code: `<span class="kw">function</span> bfs(start, goal) {
+    code: {
+      js: `<span class="kw">function</span> bfs(start, goal) {
   <span class="kw">const</span> q = [start], visited = <span class="kw">new</span> Set([start]);
   <span class="kw">while</span> (q.length) {
     <span class="kw">const</span> u = q.shift();
@@ -316,15 +319,115 @@ const ALGORITHMS = {
     <span class="kw">for</span> (<span class="kw">const</span> v <span class="kw">of</span> adj[u])
       <span class="kw">if</span> (!visited.has(v)) { visited.add(v); q.push(v); }
   }
-}` },
+}`,
+      python: `from collections import deque
+
+def bfs(adj, start, goal):
+    visited = {start}
+    queue = deque([start])
+    parent = {start: None}
+    while queue:
+        u = queue.popleft()
+        if u == goal:
+            return build_path(parent, goal)
+        for v in adj[u]:
+            if v not in visited:
+                visited.add(v)
+                parent[v] = u
+                queue.append(v)
+    return None`,
+      java: `static List<String> bfs(Map<String, List<String>> adj, String start, String goal) {
+    Queue<String> queue = new LinkedList<>();
+    Set<String> visited = new HashSet<>();
+    Map<String, String> parent = new HashMap<>();
+    queue.add(start); visited.add(start);
+    while (!queue.isEmpty()) {
+        String u = queue.poll();
+        if (u.equals(goal)) return buildPath(parent, goal);
+        for (String v : adj.get(u)) {
+            if (!visited.contains(v)) {
+                visited.add(v); parent.put(v, u); queue.add(v);
+            }
+        }
+    }
+    return null;
+}`,
+      cpp: `vector<string> bfs(unordered_map<string, vector<string>>& adj, string start, string goal) {
+    queue<string> q;
+    unordered_set<string> visited;
+    unordered_map<string, string> parent;
+    q.push(start); visited.insert(start);
+    while (!q.empty()) {
+        string u = q.front(); q.pop();
+        if (u == goal) return buildPath(parent, goal);
+        for (auto& v : adj[u]) {
+            if (!visited.count(v)) {
+                visited.insert(v);
+                parent[v] = u;
+                q.push(v);
+            }
+        }
+    }
+    return {};
+}`,
+      c: `/* Adjacency list as arrays; queue implemented with a fixed-size buffer. */
+int bfs(int adj[][MAX], int degree[], int start, int goal, int parent[]) {
+    int visited[MAX] = {0};
+    int queue[MAX], head = 0, tail = 0;
+    queue[tail++] = start; visited[start] = 1; parent[start] = -1;
+    while (head < tail) {
+        int u = queue[head++];
+        if (u == goal) return 1;
+        for (int i = 0; i < degree[u]; i++) {
+            int v = adj[u][i];
+            if (!visited[v]) {
+                visited[v] = 1;
+                parent[v] = u;
+                queue[tail++] = v;
+            }
+        }
+    }
+    return 0;
+}`,
+    } },
   DFS: { name: 'Depth-First Search', needsGoal: false, run: (s, g) => runDFS(s, g), best: 'O(V + E)', avg: 'O(V + E)', worst: 'O(V + E)',
-    code: `<span class="kw">function</span> dfs(u, visited = <span class="kw">new</span> Set()) {
+    code: {
+      js: `<span class="kw">function</span> dfs(u, visited = <span class="kw">new</span> Set()) {
   visited.add(u);
   <span class="kw">for</span> (<span class="kw">const</span> v <span class="kw">of</span> adj[u])
     <span class="kw">if</span> (!visited.has(v)) dfs(v, visited);
-}` },
+}`,
+      python: `def dfs(adj, u, visited=None):
+    if visited is None:
+        visited = set()
+    visited.add(u)
+    for v in adj[u]:
+        if v not in visited:
+            dfs(adj, v, visited)
+    return visited`,
+      java: `static void dfs(Map<String, List<String>> adj, String u, Set<String> visited) {
+    visited.add(u);
+    for (String v : adj.get(u)) {
+        if (!visited.contains(v)) dfs(adj, v, visited);
+    }
+}`,
+      cpp: `void dfs(unordered_map<string, vector<string>>& adj, string u, unordered_set<string>& visited) {
+    visited.insert(u);
+    for (auto& v : adj[u]) {
+        if (!visited.count(v)) dfs(adj, v, visited);
+    }
+}`,
+      c: `void dfs(int adj[][MAX], int degree[], int u, int visited[]) {
+    visited[u] = 1;
+    for (int i = 0; i < degree[u]; i++) {
+        int v = adj[u][i];
+        if (!visited[v]) dfs(adj, degree, v, visited);
+    }
+}`,
+    } },
   Dijkstra: { name: "Dijkstra's Algorithm", needsGoal: true, run: (s, g) => runDijkstra(s, g), best: 'O(E log V)', avg: 'O(E log V)', worst: 'O(E log V)',
-    code: `<span class="kw">function</span> dijkstra(start) {
+    code: {
+      js: `<span class="kw">function</span> dijkstra(start) {
   <span class="kw">const</span> dist = { [start]: 0 };
   <span class="kw">const</span> pq = <span class="kw">new</span> MinHeap([start]);
   <span class="kw">while</span> (!pq.empty()) {
@@ -334,9 +437,77 @@ const ALGORITHMS = {
         dist[v] = dist[u] + w; pq.push(v);
       }
   }
-}` },
+}`,
+      python: `import heapq
+
+def dijkstra(adj, start):
+    dist = {start: 0}
+    pq = [(0, start)]
+    while pq:
+        d, u = heapq.heappop(pq)
+        if d > dist.get(u, float('inf')):
+            continue
+        for v, w in adj[u]:
+            nd = d + w
+            if nd < dist.get(v, float('inf')):
+                dist[v] = nd
+                heapq.heappush(pq, (nd, v))
+    return dist`,
+      java: `static Map<String, Integer> dijkstra(Map<String, List<int[]>> adj, String start) {
+    Map<String, Integer> dist = new HashMap<>();
+    PriorityQueue<Object[]> pq = new PriorityQueue<>((a, b) -> (int) a[0] - (int) b[0]);
+    dist.put(start, 0);
+    pq.add(new Object[]{0, start});
+    while (!pq.isEmpty()) {
+        Object[] top = pq.poll();
+        int d = (int) top[0]; String u = (String) top[1];
+        if (d > dist.getOrDefault(u, Integer.MAX_VALUE)) continue;
+        for (int[] edge : adj.get(u)) {
+            // edge = { neighborIndex, weight } in a real impl
+        }
+    }
+    return dist;
+}`,
+      cpp: `unordered_map<string, int> dijkstra(unordered_map<string, vector<pair<string,int>>>& adj, string start) {
+    unordered_map<string, int> dist;
+    priority_queue<pair<int,string>, vector<pair<int,string>>, greater<>> pq;
+    dist[start] = 0;
+    pq.push({0, start});
+    while (!pq.empty()) {
+        auto [d, u] = pq.top(); pq.pop();
+        if (d > dist[u]) continue;
+        for (auto& [v, w] : adj[u]) {
+            int nd = d + w;
+            if (!dist.count(v) || nd < dist[v]) {
+                dist[v] = nd;
+                pq.push({nd, v});
+            }
+        }
+    }
+    return dist;
+}`,
+      c: `/* Simplified O(V^2) Dijkstra without a priority queue — fine for small graphs. */
+void dijkstra(int graph[][MAX], int n, int start, int dist[]) {
+    int visited[MAX] = {0};
+    for (int i = 0; i < n; i++) dist[i] = INT_MAX;
+    dist[start] = 0;
+    for (int count = 0; count < n - 1; count++) {
+        int u = -1, best = INT_MAX;
+        for (int i = 0; i < n; i++)
+            if (!visited[i] && dist[i] < best) { best = dist[i]; u = i; }
+        if (u == -1) break;
+        visited[u] = 1;
+        for (int v = 0; v < n; v++) {
+            if (graph[u][v] && !visited[v] && dist[u] + graph[u][v] < dist[v]) {
+                dist[v] = dist[u] + graph[u][v];
+            }
+        }
+    }
+}`,
+    } },
   Prim: { name: "Prim's MST", needsGoal: false, run: (s) => runPrim(s), best: 'O(E log V)', avg: 'O(E log V)', worst: 'O(E log V)',
-    code: `<span class="kw">function</span> prim(start) {
+    code: {
+      js: `<span class="kw">function</span> prim(start) {
   <span class="kw">const</span> key = { [start]: 0 }, inMst = <span class="kw">new</span> Set();
   <span class="kw">while</span> (inMst.size &lt; V) {
     <span class="kw">const</span> u = minKeyVertex(key, inMst);
@@ -344,16 +515,140 @@ const ALGORITHMS = {
     <span class="kw">for</span> (<span class="kw">const</span> { v, w } <span class="kw">of</span> adj[u])
       <span class="kw">if</span> (!inMst.has(v) && w &lt; key[v]) key[v] = w;
   }
-}` },
+}`,
+      python: `def prim(adj, vertices, start):
+    key = {v: float('inf') for v in vertices}
+    parent = {v: None for v in vertices}
+    key[start] = 0
+    in_mst = set()
+    while len(in_mst) < len(vertices):
+        u = min((v for v in vertices if v not in in_mst), key=lambda v: key[v])
+        in_mst.add(u)
+        for v, w in adj[u]:
+            if v not in in_mst and w < key[v]:
+                key[v] = w
+                parent[v] = u
+    return parent`,
+      java: `static Map<String, String> prim(Map<String, List<int[]>> adj, List<String> vertices, String start) {
+    Map<String, Integer> key = new HashMap<>();
+    Map<String, String> parent = new HashMap<>();
+    Set<String> inMst = new HashSet<>();
+    for (String v : vertices) key.put(v, Integer.MAX_VALUE);
+    key.put(start, 0);
+    while (inMst.size() < vertices.size()) {
+        String u = minKeyVertex(key, inMst, vertices);
+        inMst.add(u);
+        // relax edges of u using adjacency list...
+    }
+    return parent;
+}`,
+      cpp: `unordered_map<string,string> prim(unordered_map<string, vector<pair<string,int>>>& adj, vector<string>& vertices, string start) {
+    unordered_map<string,int> key;
+    unordered_map<string,string> parent;
+    unordered_set<string> inMst;
+    for (auto& v : vertices) key[v] = INT_MAX;
+    key[start] = 0;
+    while (inMst.size() < vertices.size()) {
+        string u = minKeyVertex(key, inMst, vertices);
+        inMst.insert(u);
+        for (auto& [v, w] : adj[u]) {
+            if (!inMst.count(v) && w < key[v]) { key[v] = w; parent[v] = u; }
+        }
+    }
+    return parent;
+}`,
+      c: `/* Adjacency-matrix Prim's, O(V^2) — simple and fine for small graphs. */
+void prim(int graph[][MAX], int n, int parent[]) {
+    int key[MAX], inMst[MAX] = {0};
+    for (int i = 0; i < n; i++) key[i] = INT_MAX;
+    key[0] = 0; parent[0] = -1;
+    for (int count = 0; count < n - 1; count++) {
+        int u = -1, best = INT_MAX;
+        for (int i = 0; i < n; i++)
+            if (!inMst[i] && key[i] < best) { best = key[i]; u = i; }
+        inMst[u] = 1;
+        for (int v = 0; v < n; v++) {
+            if (graph[u][v] && !inMst[v] && graph[u][v] < key[v]) {
+                key[v] = graph[u][v];
+                parent[v] = u;
+            }
+        }
+    }
+}`,
+    } },
   Kruskal: { name: "Kruskal's MST", needsGoal: false, run: () => runKruskal(), best: 'O(E log E)', avg: 'O(E log E)', worst: 'O(E log E)',
-    code: `<span class="kw">function</span> kruskal(edges) {
+    code: {
+      js: `<span class="kw">function</span> kruskal(edges) {
   edges.sort((a, b) => a.w - b.w);
   <span class="kw">const</span> dsu = <span class="kw">new</span> UnionFind(V);
   <span class="kw">const</span> mst = [];
   <span class="kw">for</span> (<span class="kw">const</span> e <span class="kw">of</span> edges)
     <span class="kw">if</span> (dsu.union(e.u, e.v)) mst.push(e);
   <span class="kw">return</span> mst;
-}` },
+}`,
+      python: `def find(parent, x):
+    if parent[x] != x:
+        parent[x] = find(parent, parent[x])
+    return parent[x]
+
+def union(parent, rank, a, b):
+    ra, rb = find(parent, a), find(parent, b)
+    if ra == rb:
+        return False
+    if rank[ra] < rank[rb]:
+        parent[ra] = rb
+    elif rank[rb] < rank[ra]:
+        parent[rb] = ra
+    else:
+        parent[rb] = ra
+        rank[ra] += 1
+    return True
+
+def kruskal(vertices, edges):
+    parent = {v: v for v in vertices}
+    rank = {v: 0 for v in vertices}
+    mst = []
+    for u, v, w in sorted(edges, key=lambda e: e[2]):
+        if union(parent, rank, u, v):
+            mst.append((u, v, w))
+    return mst`,
+      java: `static List<int[]> kruskal(int n, List<int[]> edges) {
+    edges.sort((a, b) -> a[2] - b[2]); // sort by weight
+    UnionFind dsu = new UnionFind(n);
+    List<int[]> mst = new ArrayList<>();
+    for (int[] e : edges) {
+        if (dsu.union(e[0], e[1])) mst.add(e);
+    }
+    return mst;
+}`,
+      cpp: `vector<Edge> kruskal(int n, vector<Edge> edges) {
+    sort(edges.begin(), edges.end(), [](auto& a, auto& b) { return a.weight < b.weight; });
+    UnionFind dsu(n);
+    vector<Edge> mst;
+    for (auto& e : edges) {
+        if (dsu.unite(e.u, e.v)) mst.push_back(e);
+    }
+    return mst;
+}`,
+      c: `int find(int parent[], int x) {
+    while (parent[x] != x) x = parent[x];
+    return x;
+}
+
+void kruskal(Edge edges[], int m, int n) {
+    qsort(edges, m, sizeof(Edge), compareByWeight);
+    int parent[MAX];
+    for (int i = 0; i < n; i++) parent[i] = i;
+    for (int i = 0; i < m; i++) {
+        int ru = find(parent, edges[i].u);
+        int rv = find(parent, edges[i].v);
+        if (ru != rv) {
+            parent[ru] = rv;
+            /* accept edges[i] into the MST */
+        }
+    }
+}`,
+    } },
 };
 
 function tierFor() { return 'warn'; }
@@ -361,7 +656,8 @@ function tierFor() { return 'warn'; }
 function loadAlgorithm() {
   const key = els.algo.value;
   const algo = ALGORITHMS[key];
-  els.code.innerHTML = algo.code;
+  renderCodeBlock(els.code, algo.code, els.lang.value);
+  els.codeFileLabel.textContent = LANG_EXT[els.lang.value];
   els.goalField.style.display = algo.needsGoal ? 'flex' : 'none';
   renderBadges(els.badges, [
     { label: 'Best', value: algo.best, tier: 'warn' },
@@ -394,6 +690,11 @@ function setPlayingUI(isPlaying) { els.play.textContent = isPlaying ? '⏸ Pause
 
 els.buildBtn.addEventListener('click', buildGraph);
 els.algo.addEventListener('change', loadAlgorithm);
+els.lang.addEventListener('change', () => {
+  const algo = ALGORITHMS[els.algo.value];
+  renderCodeBlock(els.code, algo.code, els.lang.value);
+  els.codeFileLabel.textContent = LANG_EXT[els.lang.value];
+});
 els.runBtn.addEventListener('click', runAlgorithm);
 els.play.addEventListener('click', () => { if (player.playing) { player.pause(); setPlayingUI(false); } else { player.play(); setPlayingUI(true); } });
 els.step.addEventListener('click', () => { player.pause(); setPlayingUI(false); player.stepForward(); });

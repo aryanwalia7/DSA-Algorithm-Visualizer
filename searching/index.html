@@ -72,7 +72,16 @@
     <div>
       <h3 style="font-size:0.95rem; color:var(--text-dim);">Code &amp; complexity</h3>
       <div class="code-panel">
-        <div class="code-panel__head">algorithm.js</div>
+        <div class="code-panel__head">
+          <span id="codeFileLabel">algorithm.js</span>
+          <select id="langSelect">
+            <option value="js">JavaScript</option>
+            <option value="python">Python</option>
+            <option value="java">Java</option>
+            <option value="cpp">C++</option>
+            <option value="c">C</option>
+          </select>
+        </div>
         <pre id="codeBlock"></pre>
       </div>
       <div class="badges" id="badges"></div>

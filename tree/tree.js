@@ -32,6 +32,8 @@ const els = {
   stage: document.getElementById('stage'),
   log: document.getElementById('log'),
   code: document.getElementById('codeBlock'),
+  codeFileLabel: document.getElementById('codeFileLabel'),
+  lang: document.getElementById('langSelect'),
   badges: document.getElementById('badges'),
   progress: document.getElementById('progressLabel'),
 };
@@ -238,36 +240,164 @@ function updateOpUI() {
   const op = els.opSelect.value;
   els.keyField.style.display = ['search', 'insert', 'delete'].includes(op) ? 'flex' : 'none';
   els.traversalNote.style.display = ['pre', 'in', 'post'].includes(op) ? 'block' : 'none';
-  const codeMap = {
-    pre: `<span class="kw">function</span> preorder(n) {
+
+  const CODE_BY_OP = {
+    pre: {
+      js: `<span class="kw">function</span> preorder(n) {
   <span class="kw">if</span> (!n) <span class="kw">return</span>;
   visit(n);
   preorder(n.left);
   preorder(n.right);
 }`,
-    in: `<span class="kw">function</span> inorder(n) {
+      python: `def preorder(n):
+    if n is None:
+        return
+    visit(n)
+    preorder(n.left)
+    preorder(n.right)`,
+      java: `static void preorder(Node n) {
+    if (n == null) return;
+    visit(n);
+    preorder(n.left);
+    preorder(n.right);
+}`,
+      cpp: `void preorder(Node* n) {
+    if (!n) return;
+    visit(n);
+    preorder(n->left);
+    preorder(n->right);
+}`,
+      c: `void preorder(Node* n) {
+    if (n == NULL) return;
+    visit(n);
+    preorder(n->left);
+    preorder(n->right);
+}`,
+    },
+    in: {
+      js: `<span class="kw">function</span> inorder(n) {
   <span class="kw">if</span> (!n) <span class="kw">return</span>;
   inorder(n.left);
   visit(n);
   inorder(n.right);
 }`,
-    post: `<span class="kw">function</span> postorder(n) {
+      python: `def inorder(n):
+    if n is None:
+        return
+    inorder(n.left)
+    visit(n)
+    inorder(n.right)`,
+      java: `static void inorder(Node n) {
+    if (n == null) return;
+    inorder(n.left);
+    visit(n);
+    inorder(n.right);
+}`,
+      cpp: `void inorder(Node* n) {
+    if (!n) return;
+    inorder(n->left);
+    visit(n);
+    inorder(n->right);
+}`,
+      c: `void inorder(Node* n) {
+    if (n == NULL) return;
+    inorder(n->left);
+    visit(n);
+    inorder(n->right);
+}`,
+    },
+    post: {
+      js: `<span class="kw">function</span> postorder(n) {
   <span class="kw">if</span> (!n) <span class="kw">return</span>;
   postorder(n.left);
   postorder(n.right);
   visit(n);
 }`,
-    search: `<span class="kw">function</span> search(n, key) {
+      python: `def postorder(n):
+    if n is None:
+        return
+    postorder(n.left)
+    postorder(n.right)
+    visit(n)`,
+      java: `static void postorder(Node n) {
+    if (n == null) return;
+    postorder(n.left);
+    postorder(n.right);
+    visit(n);
+}`,
+      cpp: `void postorder(Node* n) {
+    if (!n) return;
+    postorder(n->left);
+    postorder(n->right);
+    visit(n);
+}`,
+      c: `void postorder(Node* n) {
+    if (n == NULL) return;
+    postorder(n->left);
+    postorder(n->right);
+    visit(n);
+}`,
+    },
+    search: {
+      js: `<span class="kw">function</span> search(n, key) {
   <span class="kw">if</span> (!n || n.key === key) <span class="kw">return</span> n;
   <span class="kw">return</span> key &lt; n.key ? search(n.left, key) : search(n.right, key);
 }`,
-    insert: `<span class="kw">function</span> insert(n, key) {
+      python: `def search(n, key):
+    if n is None or n.key == key:
+        return n
+    if key < n.key:
+        return search(n.left, key)
+    return search(n.right, key)`,
+      java: `static Node search(Node n, int key) {
+    if (n == null || n.key == key) return n;
+    return key < n.key ? search(n.left, key) : search(n.right, key);
+}`,
+      cpp: `Node* search(Node* n, int key) {
+    if (!n || n->key == key) return n;
+    return key < n->key ? search(n->left, key) : search(n->right, key);
+}`,
+      c: `Node* search(Node* n, int key) {
+    if (n == NULL || n->key == key) return n;
+    return key < n->key ? search(n->left, key) : search(n->right, key);
+}`,
+    },
+    insert: {
+      js: `<span class="kw">function</span> insert(n, key) {
   <span class="kw">if</span> (!n) <span class="kw">return</span> { key, left: null, right: null };
   <span class="kw">if</span> (key &lt; n.key) n.left = insert(n.left, key);
   <span class="kw">else if</span> (key &gt; n.key) n.right = insert(n.right, key);
   <span class="kw">return</span> n;
 }`,
-    delete: `<span class="kw">function</span> remove(n, key) {
+      python: `def insert(n, key):
+    if n is None:
+        return Node(key)
+    if key < n.key:
+        n.left = insert(n.left, key)
+    elif key > n.key:
+        n.right = insert(n.right, key)
+    return n`,
+      java: `static Node insert(Node n, int key) {
+    if (n == null) return new Node(key);
+    if (key < n.key) n.left = insert(n.left, key);
+    else if (key > n.key) n.right = insert(n.right, key);
+    return n;
+}`,
+      cpp: `Node* insert(Node* n, int key) {
+    if (!n) return new Node(key);
+    if (key < n->key) n->left = insert(n->left, key);
+    else if (key > n->key) n->right = insert(n->right, key);
+    return n;
+}`,
+      c: `Node* insert(Node* n, int key) {
+    if (n == NULL) return newNode(key);
+    if (key < n->key) n->left = insert(n->left, key);
+    else if (key > n->key) n->right = insert(n->right, key);
+    return n;
+}`,
+    },
+    delete: {
+      js: `<span class="kw">function</span> remove(n, key) {
   <span class="kw">if</span> (!n) <span class="kw">return</span> null;
   <span class="kw">if</span> (key &lt; n.key) { n.left = remove(n.left, key); <span class="kw">return</span> n; }
   <span class="kw">if</span> (key &gt; n.key) { n.right = remove(n.right, key); <span class="kw">return</span> n; }
@@ -278,8 +408,68 @@ function updateOpUI() {
   n.right = remove(n.right, s.key);
   <span class="kw">return</span> n;
 }`,
+      python: `def remove(n, key):
+    if n is None:
+        return None
+    if key < n.key:
+        n.left = remove(n.left, key)
+        return n
+    if key > n.key:
+        n.right = remove(n.right, key)
+        return n
+    if n.left is None:
+        return n.right
+    if n.right is None:
+        return n.left
+    successor = n.right
+    while successor.left:
+        successor = successor.left
+    n.key = successor.key
+    n.right = remove(n.right, successor.key)
+    return n`,
+      java: `static Node remove(Node n, int key) {
+    if (n == null) return null;
+    if (key < n.key) { n.left = remove(n.left, key); return n; }
+    if (key > n.key) { n.right = remove(n.right, key); return n; }
+    if (n.left == null) return n.right;
+    if (n.right == null) return n.left;
+    Node s = n.right;
+    while (s.left != null) s = s.left;
+    n.key = s.key;
+    n.right = remove(n.right, s.key);
+    return n;
+}`,
+      cpp: `Node* remove(Node* n, int key) {
+    if (!n) return nullptr;
+    if (key < n->key) { n->left = remove(n->left, key); return n; }
+    if (key > n->key) { n->right = remove(n->right, key); return n; }
+    if (!n->left) return n->right;
+    if (!n->right) return n->left;
+    Node* s = n->right;
+    while (s->left) s = s->left;
+    n->key = s->key;
+    n->right = remove(n->right, s->key);
+    return n;
+}`,
+      c: `Node* removeNode(Node* n, int key) {
+    if (n == NULL) return NULL;
+    if (key < n->key) { n->left = removeNode(n->left, key); return n; }
+    if (key > n->key) { n->right = removeNode(n->right, key); return n; }
+    if (n->left == NULL) return n->right;
+    if (n->right == NULL) return n->left;
+    Node* s = n->right;
+    while (s->left) s = s->left;
+    n->key = s->key;
+    n->right = removeNode(n->right, s->key);
+    return n;
+}`,
+    },
   };
-  els.code.innerHTML = codeMap[op] || '';
+
+  renderCodeBlock(els.code, CODE_BY_OP[op], els.lang.value);
+  els.codeFileLabel.textContent = LANG_EXT[els.lang.value];
+  window.__TREE_CODE_BY_OP = CODE_BY_OP; // cached so the language selector can re-render without rebuilding
+
   const complexity = { pre: 'O(n)', in: 'O(n)', post: 'O(n)', search: 'O(h)', insert: 'O(h)', delete: 'O(h)' }[op];
   renderBadges(els.badges, [
     { label: 'Time', value: complexity, tier: 'warn' },
@@ -353,6 +543,12 @@ function setPlayingUI(isPlaying) { els.play.textContent = isPlaying ? '⏸ Pause
 els.buildMode.addEventListener('change', updateBuildModeUI);
 els.buildBtn.addEventListener('click', buildTree);
 els.opSelect.addEventListener('change', updateOpUI);
+els.lang.addEventListener('change', () => {
+  if (window.__TREE_CODE_BY_OP) {
+    renderCodeBlock(els.code, window.__TREE_CODE_BY_OP[els.opSelect.value], els.lang.value);
+    els.codeFileLabel.textContent = LANG_EXT[els.lang.value];
+  }
+});
 els.runBtn.addEventListener('click', runOperation);
 els.play.addEventListener('click', () => { if (player.playing) { player.pause(); setPlayingUI(false); } else { player.play(); setPlayingUI(true); } });
 els.step.addEventListener('click', () => { player.pause(); setPlayingUI(false); player.stepForward(); });

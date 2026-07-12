@@ -22,6 +22,8 @@ const els = {
   stage: document.getElementById('stage'),
   log: document.getElementById('log'),
   code: document.getElementById('codeBlock'),
+  codeFileLabel: document.getElementById('codeFileLabel'),
+  lang: document.getElementById('langSelect'),
   badges: document.getElementById('badges'),
   progress: document.getElementById('progressLabel'),
 };
@@ -184,17 +186,58 @@ function heapSortSteps(arr) {
 function range(from, to) { const r = []; for (let i = from; i < to; i++) r.push(i); return r; }
 
 const ALGORITHMS = {
-  bubble:    { name: 'Bubble Sort',    fn: bubbleSortSteps,    best: 'O(n)',       avg: 'O(n²)',     worst: 'O(n²)',
-    code: `<span class="kw">function</span> bubbleSort(a) {
+  bubble: { name: 'Bubble Sort', fn: bubbleSortSteps, best: 'O(n)', avg: 'O(n²)', worst: 'O(n²)',
+    code: {
+      js: `<span class="kw">function</span> bubbleSort(a) {
   <span class="kw">for</span> (<span class="kw">let</span> i = 0; i &lt; a.length - 1; i++) {
     <span class="kw">for</span> (<span class="kw">let</span> j = 0; j &lt; a.length - i - 1; j++) {
       <span class="kw">if</span> (a[j] &gt; a[j + 1]) swap(a, j, j + 1);
     }
   }
   <span class="kw">return</span> a;
-}` },
-  selection: { name: 'Selection Sort', fn: selectionSortSteps, best: 'O(n²)',      avg: 'O(n²)',     worst: 'O(n²)',
-    code: `<span class="kw">function</span> selectionSort(a) {
+}`,
+      python: `def bubble_sort(a):
+    n = len(a)
+    for i in range(n - 1):
+        for j in range(n - i - 1):
+            if a[j] > a[j + 1]:
+                a[j], a[j + 1] = a[j + 1], a[j]
+    return a`,
+      java: `static void bubbleSort(int[] a) {
+    int n = a.length;
+    for (int i = 0; i < n - 1; i++) {
+        for (int j = 0; j < n - i - 1; j++) {
+            if (a[j] > a[j + 1]) {
+                int tmp = a[j];
+                a[j] = a[j + 1];
+                a[j + 1] = tmp;
+            }
+        }
+    }
+}`,
+      cpp: `void bubbleSort(vector<int>& a) {
+    int n = a.size();
+    for (int i = 0; i < n - 1; i++) {
+        for (int j = 0; j < n - i - 1; j++) {
+            if (a[j] > a[j + 1]) swap(a[j], a[j + 1]);
+        }
+    }
+}`,
+      c: `void bubbleSort(int a[], int n) {
+    for (int i = 0; i < n - 1; i++) {
+        for (int j = 0; j < n - i - 1; j++) {
+            if (a[j] > a[j + 1]) {
+                int tmp = a[j];
+                a[j] = a[j + 1];
+                a[j + 1] = tmp;
+            }
+        }
+    }
+}`,
+    } },
+  selection: { name: 'Selection Sort', fn: selectionSortSteps, best: 'O(n²)', avg: 'O(n²)', worst: 'O(n²)',
+    code: {
+      js: `<span class="kw">function</span> selectionSort(a) {
   <span class="kw">for</span> (<span class="kw">let</span> i = 0; i &lt; a.length - 1; i++) {
     <span class="kw">let</span> min = i;
     <span class="kw">for</span> (<span class="kw">let</span> j = i + 1; j &lt; a.length; j++)
@@ -202,9 +245,48 @@ const ALGORITHMS = {
     swap(a, i, min);
   }
   <span class="kw">return</span> a;
-}` },
-  insertion: { name: 'Insertion Sort', fn: insertionSortSteps, best: 'O(n)',       avg: 'O(n²)',     worst: 'O(n²)',
-    code: `<span class="kw">function</span> insertionSort(a) {
+}`,
+      python: `def selection_sort(a):
+    n = len(a)
+    for i in range(n - 1):
+        min_idx = i
+        for j in range(i + 1, n):
+            if a[j] < a[min_idx]:
+                min_idx = j
+        a[i], a[min_idx] = a[min_idx], a[i]
+    return a`,
+      java: `static void selectionSort(int[] a) {
+    int n = a.length;
+    for (int i = 0; i < n - 1; i++) {
+        int min = i;
+        for (int j = i + 1; j < n; j++) {
+            if (a[j] < a[min]) min = j;
+        }
+        int tmp = a[i]; a[i] = a[min]; a[min] = tmp;
+    }
+}`,
+      cpp: `void selectionSort(vector<int>& a) {
+    int n = a.size();
+    for (int i = 0; i < n - 1; i++) {
+        int minIdx = i;
+        for (int j = i + 1; j < n; j++)
+            if (a[j] < a[minIdx]) minIdx = j;
+        swap(a[i], a[minIdx]);
+    }
+}`,
+      c: `void selectionSort(int a[], int n) {
+    for (int i = 0; i < n - 1; i++) {
+        int min = i;
+        for (int j = i + 1; j < n; j++) {
+            if (a[j] < a[min]) min = j;
+        }
+        int tmp = a[i]; a[i] = a[min]; a[min] = tmp;
+    }
+}`,
+    } },
+  insertion: { name: 'Insertion Sort', fn: insertionSortSteps, best: 'O(n)', avg: 'O(n²)', worst: 'O(n²)',
+    code: {
+      js: `<span class="kw">function</span> insertionSort(a) {
   <span class="kw">for</span> (<span class="kw">let</span> i = 1; i &lt; a.length; i++) {
     <span class="kw">let</span> j = i;
     <span class="kw">while</span> (j &gt; 0 &amp;&amp; a[j - 1] &gt; a[j]) {
@@ -213,33 +295,294 @@ const ALGORITHMS = {
     }
   }
   <span class="kw">return</span> a;
-}` },
-  merge:     { name: 'Merge Sort',     fn: mergeSortSteps,     best: 'O(n log n)', avg: 'O(n log n)', worst: 'O(n log n)',
-    code: `<span class="kw">function</span> mergeSort(a, lo = 0, hi = a.length - 1) {
+}`,
+      python: `def insertion_sort(a):
+    for i in range(1, len(a)):
+        j = i
+        while j > 0 and a[j - 1] > a[j]:
+            a[j - 1], a[j] = a[j], a[j - 1]
+            j -= 1
+    return a`,
+      java: `static void insertionSort(int[] a) {
+    for (int i = 1; i < a.length; i++) {
+        int j = i;
+        while (j > 0 && a[j - 1] > a[j]) {
+            int tmp = a[j - 1]; a[j - 1] = a[j]; a[j] = tmp;
+            j--;
+        }
+    }
+}`,
+      cpp: `void insertionSort(vector<int>& a) {
+    for (int i = 1; i < (int)a.size(); i++) {
+        int j = i;
+        while (j > 0 && a[j - 1] > a[j]) {
+            swap(a[j - 1], a[j]);
+            j--;
+        }
+    }
+}`,
+      c: `void insertionSort(int a[], int n) {
+    for (int i = 1; i < n; i++) {
+        int j = i;
+        while (j > 0 && a[j - 1] > a[j]) {
+            int tmp = a[j - 1]; a[j - 1] = a[j]; a[j] = tmp;
+            j--;
+        }
+    }
+}`,
+    } },
+  merge: { name: 'Merge Sort', fn: mergeSortSteps, best: 'O(n log n)', avg: 'O(n log n)', worst: 'O(n log n)',
+    code: {
+      js: `<span class="kw">function</span> mergeSort(a, lo = 0, hi = a.length - 1) {
   <span class="kw">if</span> (lo &gt;= hi) <span class="kw">return</span> a;
   <span class="kw">const</span> mid = (lo + hi) &gt;&gt; 1;
   mergeSort(a, lo, mid);
   mergeSort(a, mid + 1, hi);
   merge(a, lo, mid, hi);
   <span class="kw">return</span> a;
-}` },
-  quick:     { name: 'Quick Sort',     fn: quickSortSteps,     best: 'O(n log n)', avg: 'O(n log n)', worst: 'O(n²)',
-    code: `<span class="kw">function</span> quickSort(a, lo = 0, hi = a.length - 1) {
+}`,
+      python: `def merge_sort(a, lo=0, hi=None):
+    if hi is None:
+        hi = len(a) - 1
+    if lo >= hi:
+        return a
+    mid = (lo + hi) // 2
+    merge_sort(a, lo, mid)
+    merge_sort(a, mid + 1, hi)
+    merge(a, lo, mid, hi)
+    return a
+
+def merge(a, lo, mid, hi):
+    left, right = a[lo:mid + 1], a[mid + 1:hi + 1]
+    i = j = 0
+    k = lo
+    while i < len(left) and j < len(right):
+        if left[i] <= right[j]:
+            a[k] = left[i]; i += 1
+        else:
+            a[k] = right[j]; j += 1
+        k += 1
+    a[k:hi + 1] = left[i:] + right[j:]`,
+      java: `static void mergeSort(int[] a, int lo, int hi) {
+    if (lo >= hi) return;
+    int mid = (lo + hi) / 2;
+    mergeSort(a, lo, mid);
+    mergeSort(a, mid + 1, hi);
+    merge(a, lo, mid, hi);
+}
+
+static void merge(int[] a, int lo, int mid, int hi) {
+    int[] tmp = new int[hi - lo + 1];
+    int i = lo, j = mid + 1, k = 0;
+    while (i <= mid && j <= hi)
+        tmp[k++] = (a[i] <= a[j]) ? a[i++] : a[j++];
+    while (i <= mid) tmp[k++] = a[i++];
+    while (j <= hi) tmp[k++] = a[j++];
+    System.arraycopy(tmp, 0, a, lo, tmp.length);
+}`,
+      cpp: `void merge(vector<int>& a, int lo, int mid, int hi) {
+    vector<int> left(a.begin() + lo, a.begin() + mid + 1);
+    vector<int> right(a.begin() + mid + 1, a.begin() + hi + 1);
+    int i = 0, j = 0, k = lo;
+    while (i < (int)left.size() && j < (int)right.size())
+        a[k++] = (left[i] <= right[j]) ? left[i++] : right[j++];
+    while (i < (int)left.size()) a[k++] = left[i++];
+    while (j < (int)right.size()) a[k++] = right[j++];
+}
+
+void mergeSort(vector<int>& a, int lo, int hi) {
+    if (lo >= hi) return;
+    int mid = (lo + hi) / 2;
+    mergeSort(a, lo, mid);
+    mergeSort(a, mid + 1, hi);
+    merge(a, lo, mid, hi);
+}`,
+      c: `void merge(int a[], int lo, int mid, int hi) {
+    int n1 = mid - lo + 1, n2 = hi - mid;
+    int left[n1], right[n2];
+    for (int i = 0; i < n1; i++) left[i] = a[lo + i];
+    for (int j = 0; j < n2; j++) right[j] = a[mid + 1 + j];
+    int i = 0, j = 0, k = lo;
+    while (i < n1 && j < n2)
+        a[k++] = (left[i] <= right[j]) ? left[i++] : right[j++];
+    while (i < n1) a[k++] = left[i++];
+    while (j < n2) a[k++] = right[j++];
+}
+
+void mergeSort(int a[], int lo, int hi) {
+    if (lo >= hi) return;
+    int mid = (lo + hi) / 2;
+    mergeSort(a, lo, mid);
+    mergeSort(a, mid + 1, hi);
+    merge(a, lo, mid, hi);
+}`,
+    } },
+  quick: { name: 'Quick Sort', fn: quickSortSteps, best: 'O(n log n)', avg: 'O(n log n)', worst: 'O(n²)',
+    code: {
+      js: `<span class="kw">function</span> quickSort(a, lo = 0, hi = a.length - 1) {
   <span class="kw">if</span> (lo &gt;= hi) <span class="kw">return</span> a;
   <span class="kw">const</span> p = partition(a, lo, hi);
   quickSort(a, lo, p - 1);
   quickSort(a, p + 1, hi);
   <span class="kw">return</span> a;
-}` },
-  heap:      { name: 'Heap Sort',      fn: heapSortSteps,      best: 'O(n log n)', avg: 'O(n log n)', worst: 'O(n log n)',
-    code: `<span class="kw">function</span> heapSort(a) {
+}`,
+      python: `def quick_sort(a, lo=0, hi=None):
+    if hi is None:
+        hi = len(a) - 1
+    if lo >= hi:
+        return a
+    p = partition(a, lo, hi)
+    quick_sort(a, lo, p - 1)
+    quick_sort(a, p + 1, hi)
+    return a
+
+def partition(a, lo, hi):
+    pivot = a[hi]
+    i = lo - 1
+    for j in range(lo, hi):
+        if a[j] <= pivot:
+            i += 1
+            a[i], a[j] = a[j], a[i]
+    a[i + 1], a[hi] = a[hi], a[i + 1]
+    return i + 1`,
+      java: `static void quickSort(int[] a, int lo, int hi) {
+    if (lo >= hi) return;
+    int p = partition(a, lo, hi);
+    quickSort(a, lo, p - 1);
+    quickSort(a, p + 1, hi);
+}
+
+static int partition(int[] a, int lo, int hi) {
+    int pivot = a[hi];
+    int i = lo - 1;
+    for (int j = lo; j < hi; j++) {
+        if (a[j] <= pivot) {
+            i++;
+            int tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+        }
+    }
+    int tmp = a[i + 1]; a[i + 1] = a[hi]; a[hi] = tmp;
+    return i + 1;
+}`,
+      cpp: `int partition(vector<int>& a, int lo, int hi) {
+    int pivot = a[hi];
+    int i = lo - 1;
+    for (int j = lo; j < hi; j++) {
+        if (a[j] <= pivot) swap(a[++i], a[j]);
+    }
+    swap(a[i + 1], a[hi]);
+    return i + 1;
+}
+
+void quickSort(vector<int>& a, int lo, int hi) {
+    if (lo >= hi) return;
+    int p = partition(a, lo, hi);
+    quickSort(a, lo, p - 1);
+    quickSort(a, p + 1, hi);
+}`,
+      c: `int partition(int a[], int lo, int hi) {
+    int pivot = a[hi];
+    int i = lo - 1;
+    for (int j = lo; j < hi; j++) {
+        if (a[j] <= pivot) {
+            i++;
+            int tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+        }
+    }
+    int tmp = a[i + 1]; a[i + 1] = a[hi]; a[hi] = tmp;
+    return i + 1;
+}
+
+void quickSort(int a[], int lo, int hi) {
+    if (lo >= hi) return;
+    int p = partition(a, lo, hi);
+    quickSort(a, lo, p - 1);
+    quickSort(a, p + 1, hi);
+}`,
+    } },
+  heap: { name: 'Heap Sort', fn: heapSortSteps, best: 'O(n log n)', avg: 'O(n log n)', worst: 'O(n log n)',
+    code: {
+      js: `<span class="kw">function</span> heapSort(a) {
   buildMaxHeap(a);
   <span class="kw">for</span> (<span class="kw">let</span> end = a.length - 1; end &gt; 0; end--) {
     swap(a, 0, end);
     heapify(a, end, 0);
   }
   <span class="kw">return</span> a;
-}` },
+}`,
+      python: `def heapify(a, size, root):
+    largest = root
+    l, r = 2 * root + 1, 2 * root + 2
+    if l < size and a[l] > a[largest]:
+        largest = l
+    if r < size and a[r] > a[largest]:
+        largest = r
+    if largest != root:
+        a[root], a[largest] = a[largest], a[root]
+        heapify(a, size, largest)
+
+def heap_sort(a):
+    n = len(a)
+    for i in range(n // 2 - 1, -1, -1):
+        heapify(a, n, i)
+    for end in range(n - 1, 0, -1):
+        a[0], a[end] = a[end], a[0]
+        heapify(a, end, 0)
+    return a`,
+      java: `static void heapify(int[] a, int size, int root) {
+    int largest = root, l = 2 * root + 1, r = 2 * root + 2;
+    if (l < size && a[l] > a[largest]) largest = l;
+    if (r < size && a[r] > a[largest]) largest = r;
+    if (largest != root) {
+        int tmp = a[root]; a[root] = a[largest]; a[largest] = tmp;
+        heapify(a, size, largest);
+    }
+}
+
+static void heapSort(int[] a) {
+    int n = a.length;
+    for (int i = n / 2 - 1; i >= 0; i--) heapify(a, n, i);
+    for (int end = n - 1; end > 0; end--) {
+        int tmp = a[0]; a[0] = a[end]; a[end] = tmp;
+        heapify(a, end, 0);
+    }
+}`,
+      cpp: `void heapify(vector<int>& a, int size, int root) {
+    int largest = root, l = 2 * root + 1, r = 2 * root + 2;
+    if (l < size && a[l] > a[largest]) largest = l;
+    if (r < size && a[r] > a[largest]) largest = r;
+    if (largest != root) {
+        swap(a[root], a[largest]);
+        heapify(a, size, largest);
+    }
+}
+
+void heapSort(vector<int>& a) {
+    int n = a.size();
+    for (int i = n / 2 - 1; i >= 0; i--) heapify(a, n, i);
+    for (int end = n - 1; end > 0; end--) {
+        swap(a[0], a[end]);
+        heapify(a, end, 0);
+    }
+}`,
+      c: `void heapify(int a[], int size, int root) {
+    int largest = root, l = 2 * root + 1, r = 2 * root + 2;
+    if (l < size && a[l] > a[largest]) largest = l;
+    if (r < size && a[r] > a[largest]) largest = r;
+    if (largest != root) {
+        int tmp = a[root]; a[root] = a[largest]; a[largest] = tmp;
+        heapify(a, size, largest);
+    }
+}
+
+void heapSort(int a[], int n) {
+    for (int i = n / 2 - 1; i >= 0; i--) heapify(a, n, i);
+    for (int end = n - 1; end > 0; end--) {
+        int tmp = a[0]; a[0] = a[end]; a[end] = tmp;
+        heapify(a, end, 0);
+    }
+}`,
+    } },
 };
 
 /* -------------------------------------------------------------- render */
@@ -272,7 +615,8 @@ function renderStep(step, index, total) {
 function loadAlgorithm() {
   const key = els.algo.value;
   const algo = ALGORITHMS[key];
-  els.code.innerHTML = algo.code;
+  renderCodeBlock(els.code, algo.code, els.lang.value);
+  els.codeFileLabel.textContent = LANG_EXT[els.lang.value];
   renderBadges(els.badges, [
     { label: 'Best', value: algo.best, tier: tierFor(algo.best) },
     { label: 'Average', value: algo.avg, tier: tierFor(algo.avg) },
@@ -313,6 +657,11 @@ els.applyBtn.addEventListener('click', () => {
   buildSteps();
 });
 els.algo.addEventListener('change', loadAlgorithm);
+els.lang.addEventListener('change', () => {
+  const algo = ALGORITHMS[els.algo.value];
+  renderCodeBlock(els.code, algo.code, els.lang.value);
+  els.codeFileLabel.textContent = LANG_EXT[els.lang.value];
+});
 els.play.addEventListener('click', () => {
   if (player.playing) { player.pause(); setPlayingUI(false); }
   else { player.play(); setPlayingUI(true); }

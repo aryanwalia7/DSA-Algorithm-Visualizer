@@ -22,6 +22,8 @@ const els = {
   stage: document.getElementById('stage'),
   log: document.getElementById('log'),
   code: document.getElementById('codeBlock'),
+  codeFileLabel: document.getElementById('codeFileLabel'),
+  lang: document.getElementById('langSelect'),
   badges: document.getElementById('badges'),
   progress: document.getElementById('progressLabel'),
   extra: document.getElementById('extra'),
@@ -31,13 +33,41 @@ let problemData = null;
 const player = new StepPlayer({ baseDelay: 550, onStep: renderStep, onDone: onPlaybackDone });
 
 const CODE = {
-  hanoi: `<span class="kw">function</span> hanoi(n, from, to, aux) {
+  hanoi: {
+    js: `<span class="kw">function</span> hanoi(n, from, to, aux) {
   <span class="kw">if</span> (n === 1) { move(from, to); <span class="kw">return</span>; }
   hanoi(n - 1, from, aux, to);
   move(from, to);
   hanoi(n - 1, aux, to, from);
 }`,
-  knapsack: `<span class="kw">function</span> knapsack(items, capacity) {
+    python: `def hanoi(n, src, dst, aux):
+    if n == 1:
+        move(src, dst)
+        return
+    hanoi(n - 1, src, aux, dst)
+    move(src, dst)
+    hanoi(n - 1, aux, dst, src)`,
+    java: `static void hanoi(int n, char from, char to, char aux) {
+    if (n == 1) { move(from, to); return; }
+    hanoi(n - 1, from, aux, to);
+    move(from, to);
+    hanoi(n - 1, aux, to, from);
+}`,
+    cpp: `void hanoi(int n, char from, char to, char aux) {
+    if (n == 1) { move(from, to); return; }
+    hanoi(n - 1, from, aux, to);
+    move(from, to);
+    hanoi(n - 1, aux, to, from);
+}`,
+    c: `void hanoi(int n, char from, char to, char aux) {
+    if (n == 1) { move(from, to); return; }
+    hanoi(n - 1, from, aux, to);
+    move(from, to);
+    hanoi(n - 1, aux, to, from);
+}`,
+  },
+  knapsack: {
+    js: `<span class="kw">function</span> knapsack(items, capacity) {
   <span class="kw">const</span> dp = Array(items.length + 1)
     .fill(null).map(() => Array(capacity + 1).fill(0));
   <span class="kw">for</span> (<span class="kw">let</span> i = 1; i &lt;= items.length; i++)
@@ -49,7 +79,65 @@ const CODE = {
     }
   <span class="kw">return</span> dp[items.length][capacity];
 }`,
-  tsp: `<span class="kw">function</span> nearestNeighborTSP(cities, start = 0) {
+    python: `def knapsack(items, capacity):
+    n = len(items)
+    dp = [[0] * (capacity + 1) for _ in range(n + 1)]
+    for i in range(1, n + 1):
+        weight, value = items[i - 1]
+        for w in range(capacity + 1):
+            if weight <= w:
+                dp[i][w] = max(dp[i - 1][w], dp[i - 1][w - weight] + value)
+            else:
+                dp[i][w] = dp[i - 1][w]
+    return dp[n][capacity]`,
+    java: `static int knapsack(int[] weights, int[] values, int capacity) {
+    int n = weights.length;
+    int[][] dp = new int[n + 1][capacity + 1];
+    for (int i = 1; i <= n; i++) {
+        for (int w = 0; w <= capacity; w++) {
+            if (weights[i - 1] <= w) {
+                dp[i][w] = Math.max(dp[i - 1][w], dp[i - 1][w - weights[i - 1]] + values[i - 1]);
+            } else {
+                dp[i][w] = dp[i - 1][w];
+            }
+        }
+    }
+    return dp[n][capacity];
+}`,
+    cpp: `int knapsack(vector<int>& weights, vector<int>& values, int capacity) {
+    int n = weights.size();
+    vector<vector<int>> dp(n + 1, vector<int>(capacity + 1, 0));
+    for (int i = 1; i <= n; i++) {
+        for (int w = 0; w <= capacity; w++) {
+            if (weights[i - 1] <= w) {
+                dp[i][w] = max(dp[i - 1][w], dp[i - 1][w - weights[i - 1]] + values[i - 1]);
+            } else {
+                dp[i][w] = dp[i - 1][w];
+            }
+        }
+    }
+    return dp[n][capacity];
+}`,
+    c: `int knapsack(int weights[], int values[], int n, int capacity) {
+    int dp[n + 1][capacity + 1];
+    for (int i = 0; i <= n; i++) dp[i][0] = 0;
+    for (int w = 0; w <= capacity; w++) dp[0][w] = 0;
+    for (int i = 1; i <= n; i++) {
+        for (int w = 0; w <= capacity; w++) {
+            if (weights[i - 1] <= w) {
+                int take = dp[i - 1][w - weights[i - 1]] + values[i - 1];
+                int skip = dp[i - 1][w];
+                dp[i][w] = take > skip ? take : skip;
+            } else {
+                dp[i][w] = dp[i - 1][w];
+            }
+        }
+    }
+    return dp[n][capacity];
+}`,
+  },
+  tsp: {
+    js: `<span class="kw">function</span> nearestNeighborTSP(cities, start = 0) {
   <span class="kw">const</span> visited = <span class="kw">new</span> Set([start]);
   <span class="kw">const</span> route = [start];
   <span class="kw">while</span> (visited.size &lt; cities.length) {
@@ -64,6 +152,71 @@ const CODE = {
   }
   <span class="kw">return</span> route;
 }`,
+    python: `def nearest_neighbor_tsp(cities, start=0):
+    visited = {start}
+    route = [start]
+    while len(visited) < len(cities):
+        last = route[-1]
+        best, nxt = float('inf'), -1
+        for j in range(len(cities)):
+            if j in visited:
+                continue
+            d = dist(cities[last], cities[j])
+            if d < best:
+                best, nxt = d, j
+        visited.add(nxt)
+        route.append(nxt)
+    return route`,
+    java: `static List<Integer> nearestNeighborTSP(double[][] cities, int start) {
+    Set<Integer> visited = new HashSet<>();
+    List<Integer> route = new ArrayList<>();
+    visited.add(start); route.add(start);
+    while (visited.size() < cities.length) {
+        int last = route.get(route.size() - 1);
+        int next = -1; double best = Double.MAX_VALUE;
+        for (int j = 0; j < cities.length; j++) {
+            if (visited.contains(j)) continue;
+            double d = dist(cities[last], cities[j]);
+            if (d < best) { best = d; next = j; }
+        }
+        visited.add(next); route.add(next);
+    }
+    return route;
+}`,
+    cpp: `vector<int> nearestNeighborTSP(vector<Point>& cities, int start = 0) {
+    vector<bool> visited(cities.size(), false);
+    vector<int> route = {start};
+    visited[start] = true;
+    while ((int)route.size() < (int)cities.size()) {
+        int last = route.back(), next = -1;
+        double best = 1e18;
+        for (int j = 0; j < (int)cities.size(); j++) {
+            if (visited[j]) continue;
+            double d = dist(cities[last], cities[j]);
+            if (d < best) { best = d; next = j; }
+        }
+        visited[next] = true;
+        route.push_back(next);
+    }
+    return route;
+}`,
+    c: `void nearestNeighborTSP(Point cities[], int n, int start, int route[]) {
+    int visited[MAX] = {0};
+    route[0] = start;
+    visited[start] = 1;
+    for (int step = 1; step < n; step++) {
+        int last = route[step - 1], next = -1;
+        double best = 1e18;
+        for (int j = 0; j < n; j++) {
+            if (visited[j]) continue;
+            double d = dist(cities[last], cities[j]);
+            if (d < best) { best = d; next = j; }
+        }
+        visited[next] = 1;
+        route[step] = next;
+    }
+}`,
+  },
 };
 
 const COMPLEXITY = {
@@ -78,7 +231,8 @@ function updateProblemUI() {
   els.knapsackField.style.display = p === 'knapsack' ? 'flex' : 'none';
   els.knapsackCapacityField.style.display = p === 'knapsack' ? 'flex' : 'none';
   els.tspField.style.display = p === 'tsp' ? 'flex' : 'none';
-  els.code.innerHTML = CODE[p];
+  renderCodeBlock(els.code, CODE[p], els.lang.value);
+  els.codeFileLabel.textContent = LANG_EXT[els.lang.value];
   renderBadges(els.badges, COMPLEXITY[p]);
 }
 
@@ -277,6 +431,10 @@ function build() {
 
 els.problem.addEventListener('change', () => { updateProblemUI(); build(); });
 els.buildBtn.addEventListener('click', build);
+els.lang.addEventListener('change', () => {
+  renderCodeBlock(els.code, CODE[els.problem.value], els.lang.value);
+  els.codeFileLabel.textContent = LANG_EXT[els.lang.value];
+});
 els.play.addEventListener('click', () => { if (player.playing) { player.pause(); setPlayingUI(false); } else { player.play(); setPlayingUI(true); } });
 els.step.addEventListener('click', () => { player.pause(); setPlayingUI(false); player.stepForward(); });
 els.back.addEventListener('click', () => { player.pause(); setPlayingUI(false); player.stepBack(); });

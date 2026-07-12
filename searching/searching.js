@@ -11,6 +11,8 @@ const els = {
   stage: document.getElementById('stage'),
   log: document.getElementById('log'),
   code: document.getElementById('codeBlock'),
+  codeFileLabel: document.getElementById('codeFileLabel'),
+  lang: document.getElementById('langSelect'),
   badges: document.getElementById('badges'),
   progress: document.getElementById('progressLabel'),
   result: document.getElementById('resultLabel'),
@@ -51,16 +53,42 @@ function binarySearchSteps(arr, target) {
 const ALGORITHMS = {
   linear: {
     name: 'Linear Search', fn: linearSearchSteps, best: 'O(1)', avg: 'O(n)', worst: 'O(n)', needsSorted: false,
-    code: `<span class="kw">function</span> linearSearch(a, target) {
+    code: {
+      js: `<span class="kw">function</span> linearSearch(a, target) {
   <span class="kw">for</span> (<span class="kw">let</span> i = 0; i &lt; a.length; i++) {
     <span class="kw">if</span> (a[i] === target) <span class="kw">return</span> i;
   }
   <span class="kw">return</span> -1;
 }`,
+      python: `def linear_search(a, target):
+    for i, value in enumerate(a):
+        if value == target:
+            return i
+    return -1`,
+      java: `static int linearSearch(int[] a, int target) {
+    for (int i = 0; i < a.length; i++) {
+        if (a[i] == target) return i;
+    }
+    return -1;
+}`,
+      cpp: `int linearSearch(vector<int>& a, int target) {
+    for (int i = 0; i < (int)a.size(); i++) {
+        if (a[i] == target) return i;
+    }
+    return -1;
+}`,
+      c: `int linearSearch(int a[], int n, int target) {
+    for (int i = 0; i < n; i++) {
+        if (a[i] == target) return i;
+    }
+    return -1;
+}`,
+    },
   },
   binary: {
     name: 'Binary Search', fn: binarySearchSteps, best: 'O(1)', avg: 'O(log n)', worst: 'O(log n)', needsSorted: true,
-    code: `<span class="kw">function</span> binarySearch(a, target) {
+    code: {
+      js: `<span class="kw">function</span> binarySearch(a, target) {
   <span class="kw">let</span> lo = 0, hi = a.length - 1;
   <span class="kw">while</span> (lo &lt;= hi) {
     <span class="kw">const</span> mid = (lo + hi) &gt;&gt; 1;
@@ -70,6 +98,48 @@ const ALGORITHMS = {
   }
   <span class="kw">return</span> -1;
 }`,
+      python: `def binary_search(a, target):
+    lo, hi = 0, len(a) - 1
+    while lo <= hi:
+        mid = (lo + hi) // 2
+        if a[mid] == target:
+            return mid
+        if a[mid] < target:
+            lo = mid + 1
+        else:
+            hi = mid - 1
+    return -1`,
+      java: `static int binarySearch(int[] a, int target) {
+    int lo = 0, hi = a.length - 1;
+    while (lo <= hi) {
+        int mid = (lo + hi) / 2;
+        if (a[mid] == target) return mid;
+        if (a[mid] < target) lo = mid + 1;
+        else hi = mid - 1;
+    }
+    return -1;
+}`,
+      cpp: `int binarySearch(vector<int>& a, int target) {
+    int lo = 0, hi = (int)a.size() - 1;
+    while (lo <= hi) {
+        int mid = (lo + hi) / 2;
+        if (a[mid] == target) return mid;
+        if (a[mid] < target) lo = mid + 1;
+        else hi = mid - 1;
+    }
+    return -1;
+}`,
+      c: `int binarySearch(int a[], int n, int target) {
+    int lo = 0, hi = n - 1;
+    while (lo <= hi) {
+        int mid = (lo + hi) / 2;
+        if (a[mid] == target) return mid;
+        if (a[mid] < target) lo = mid + 1;
+        else hi = mid - 1;
+    }
+    return -1;
+}`,
+    },
   },
 };
 
@@ -105,7 +175,8 @@ function renderStep(step, index, total) {
 function loadAlgorithm() {
   const key = els.algo.value;
   const algo = ALGORITHMS[key];
-  els.code.innerHTML = algo.code;
+  renderCodeBlock(els.code, algo.code, els.lang.value);
+  els.codeFileLabel.textContent = LANG_EXT[els.lang.value];
   renderBadges(els.badges, [
     { label: 'Best', value: algo.best, tier: tierFor(algo.best) },
     { label: 'Average', value: algo.avg, tier: tierFor(algo.avg) },
@@ -139,6 +210,11 @@ els.applyBtn.addEventListener('click', () => {
   buildSteps();
 });
 els.algo.addEventListener('change', loadAlgorithm);
+els.lang.addEventListener('change', () => {
+  const algo = ALGORITHMS[els.algo.value];
+  renderCodeBlock(els.code, algo.code, els.lang.value);
+  els.codeFileLabel.textContent = LANG_EXT[els.lang.value];
+});
 els.play.addEventListener('click', () => { if (player.playing) { player.pause(); setPlayingUI(false); } else { player.play(); setPlayingUI(true); } });
 els.step.addEventListener('click', () => { player.pause(); setPlayingUI(false); player.stepForward(); });
 els.back.addEventListener('click', () => { player.pause(); setPlayingUI(false); player.stepBack(); if (player.index === -1) renderCells(baseArray, {}); });

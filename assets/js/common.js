@@ -132,3 +132,26 @@ function parseNumberList(str, { min = -999, max = 999 } = {}) {
 function randomArray(n, min = 5, max = 99) {
   return Array.from({ length: n }, () => Math.floor(Math.random() * (max - min + 1)) + min);
 }
+
+/** Escape a plain-text code string for safe injection into a <pre>. */
+function escapeCode(str) {
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+/**
+ * Render a multi-language code block into a container.
+ * `codeObj` looks like { js: '<span class="kw">...</span>...', python: 'raw text', java: 'raw text', cpp: 'raw text', c: 'raw text' }.
+ * The `js` entry is pre-highlighted HTML (kept for visual consistency with
+ * existing content); every other language is escaped plain source.
+ */
+function renderCodeBlock(container, codeObj, lang) {
+  if (!codeObj) { container.innerHTML = ''; return; }
+  const entry = codeObj[lang] || codeObj.js || '';
+  container.innerHTML = lang === 'js' ? entry : escapeCode(entry);
+}
+
+const LANG_LABELS = { js: 'JavaScript', python: 'Python', java: 'Java', cpp: 'C++', c: 'C' };
+const LANG_EXT = { js: 'algorithm.js', python: 'algorithm.py', java: 'Algorithm.java', cpp: 'algorithm.cpp', c: 'algorithm.c' };
