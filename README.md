@@ -147,22 +147,18 @@ This is a fully static project with no backend or framework dependencies.
 
 ---
 
-📁 Project Structure
-    DSA-Algorithm-Visualizer/
-├── index.html          
-├── README.md           
-├── sorting.html        
-├── script.js           
-├── style.css           
-├── tree.html           
-├── tree.js           
-├── tree.css            
-├── graph.html          
-├── graph.js            
-├── graph.css           
-├── rw.html             
-├── rw.js               
-├── rw.css                           
-├── 1.png
-└── 3.png
+## 📂 Project Structure
+
+```text
+DSA-Algorithm-Visualizer/
+│── assets/                 # Images, icons, CSS, shared resources
+│── graph/                  # Graph algorithms visualizer
+│── realworld/              # Real-world algorithm demonstrations
+│── searching/              # Searching algorithms
+│── sorting/                # Sorting algorithms
+│── tree/                   # Tree algorithms
+│── index.html              # Landing page
+│── README.md               # Project documentation
+│── LICENSE                 # MIT License
+```
 >>>>>>> 9fc3edca6bef69d88da666c83052822d90abe819
