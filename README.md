@@ -1,4 +1,4 @@
-<<<<<<< HEAD
+
 # Algorithm Visualizer
 
 An interactive, dependency-free web app for visualizing core data structures
@@ -161,4 +161,3 @@ DSA-Algorithm-Visualizer/
 │── README.md               # Project documentation
 │── LICENSE                 # MIT License
 ```
->>>>>>> 9fc3edca6bef69d88da666c83052822d90abe819
