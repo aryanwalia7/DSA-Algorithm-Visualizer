@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Searching Visualizer — Algorithm Visualizer</title>
+<link rel="stylesheet" href="../assets/css/main.css" />
+</head>
+<body>
+
+<nav class="nav">
+  <a href="../index.html" class="nav__brand"><span class="nav__brand-mark">A/</span> Algorithm Visualizer</a>
+  <button class="nav__toggle" aria-label="Toggle navigation">☰</button>
+  <div class="nav__links">
+    <a href="../index.html">Home</a>
+    <a href="../sorting/index.html">Sorting</a>
+    <a href="../searching/index.html" class="active">Searching</a>
+    <a href="../graph/index.html">Graph</a>
+    <a href="../tree/index.html">Tree</a>
+    <a href="../realworld/index.html">Classic Problems</a>
+  </div>
+</nav>
+
+<main class="page">
+  <div class="page-header">
+    <span class="eyebrow">// module 02</span>
+    <h1>Searching Algorithms</h1>
+    <p>Linear Search works on any array. Binary Search needs the array sorted — switching to it will sort your array automatically.</p>
+  </div>
+
+  <section class="controls">
+    <div class="field" style="min-width:260px;">
+      <label for="arrayInput">Array (comma-separated)</label>
+      <input type="text" id="arrayInput" value="4, 9, 15, 21, 30, 38, 45, 52, 61, 77" />
+    </div>
+    <div class="field">
+      <label for="targetInput">Target value</label>
+      <input type="number" id="targetInput" value="45" />
+    </div>
+    <button id="applyBtn" class="btn-primary">Use this input</button>
+    <div class="field">
+      <label for="algoSelect">Algorithm</label>
+      <select id="algoSelect">
+        <option value="linear">Linear Search</option>
+        <option value="binary">Binary Search</option>
+      </select>
+    </div>
+  </section>
+
+  <section class="stage" id="stage"><div class="stage-empty">Build an array to begin.</div></section>
+
+  <section class="controls" style="justify-content: space-between;">
+    <div class="btn-row">
+      <button id="backBtn">⏮ Step back</button>
+      <button id="playBtn" class="btn-primary">▶ Play</button>
+      <button id="stepBtn">Step ⏭</button>
+      <button id="resetBtn">⟲ Reset</button>
+    </div>
+    <div class="field">
+      <label for="speedRange">Speed</label>
+      <input type="range" id="speedRange" min="0.25" max="4" step="0.25" value="1" />
+    </div>
+    <span class="mono" id="resultLabel" style="color:var(--good); font-size:0.85rem; font-weight:600;"></span>
+    <span class="mono" id="progressLabel" style="color:var(--text-faint); font-size:0.8rem;">Step 0 / 0</span>
+  </section>
+
+  <div class="grid-2">
+    <div>
+      <h3 style="font-size:0.95rem; color:var(--text-dim);">Step log</h3>
+      <div class="log" id="log"></div>
+    </div>
+    <div>
+      <h3 style="font-size:0.95rem; color:var(--text-dim);">Code &amp; complexity</h3>
+      <div class="code-panel">
+        <div class="code-panel__head">algorithm.js</div>
+        <pre id="codeBlock"></pre>
+      </div>
+      <div class="badges" id="badges"></div>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">Algorithm Visualizer — Searching module</footer>
+
+<script src="../assets/js/common.js"></script>
+<script src="searching.js"></script>
+</body>
+</html>

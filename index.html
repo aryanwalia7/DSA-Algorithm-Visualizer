@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Algorithm Visualizer — See DSA in Motion</title>
+<meta name="description" content="An interactive visualizer for sorting, searching, graph, tree, and classic algorithms — with step-by-step playback, complexity notes, and annotated code." />
+<link rel="stylesheet" href="assets/css/main.css" />
+</head>
+<body>
+
+<nav class="nav">
+  <a href="index.html" class="nav__brand">
+    <span class="nav__brand-mark">A/</span> Algorithm Visualizer
+  </a>
+  <button class="nav__toggle" aria-label="Toggle navigation">☰</button>
+  <div class="nav__links">
+    <a href="index.html" class="active">Home</a>
+    <a href="sorting/index.html">Sorting</a>
+    <a href="searching/index.html">Searching</a>
+    <a href="graph/index.html">Graph</a>
+    <a href="tree/index.html">Tree</a>
+    <a href="realworld/index.html">Classic Problems</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="hero__top">
+    <div>
+      <span class="eyebrow">// data structures & algorithms, visualized</span>
+      <h1>Watch algorithms<br/>think, step by step.</h1>
+      <p class="lead">
+        Feed in your own data and drive sorting, searching, graph, and tree
+        algorithms one step at a time — with live complexity notes and the
+        source code for every move.
+      </p>
+      <div class="hero__cta">
+        <a class="btn btn-primary" href="sorting/index.html">Start with Sorting →</a>
+        <a class="btn btn-ghost" href="graph/index.html">Explore Graphs</a>
+      </div>
+    </div>
+
+    <div class="mini-stage" aria-hidden="true">
+      <span class="mini-stage__label">// live: selection sort, looping</span>
+      <div class="mini-bars" id="miniBars"></div>
+    </div>
+  </div>
+
+  <div class="modules">
+    <a class="card module-card" href="sorting/index.html">
+      <div class="module-card__icon">01</div>
+      <h3>Sorting</h3>
+      <p>Bubble, Selection, Insertion, Merge, Quick, and Heap Sort with play / pause / step controls.</p>
+      <div class="module-card__tags"><span>O(n²)</span><span>O(n log n)</span></div>
+    </a>
+    <a class="card module-card" href="searching/index.html">
+      <div class="module-card__icon">02</div>
+      <h3>Searching</h3>
+      <p>Linear Search and Binary Search over a sorted array, with a comparison counter.</p>
+      <div class="module-card__tags"><span>O(n)</span><span>O(log n)</span></div>
+    </a>
+    <a class="card module-card" href="graph/index.html">
+      <div class="module-card__icon">03</div>
+      <h3>Graph</h3>
+      <p>BFS, DFS, Dijkstra's shortest path, and Prim's / Kruskal's minimum spanning tree.</p>
+      <div class="module-card__tags"><span>weighted</span><span>directed</span></div>
+    </a>
+    <a class="card module-card" href="tree/index.html">
+      <div class="module-card__icon">04</div>
+      <h3>Tree</h3>
+      <p>Binary search tree insert / delete / search, traversals, and reconstruction from traversal pairs.</p>
+      <div class="module-card__tags"><span>BST</span><span>recursive</span></div>
+    </a>
+    <a class="card module-card" href="realworld/index.html">
+      <div class="module-card__icon">05</div>
+      <h3>Classic Problems</h3>
+      <p>Tower of Hanoi, 0/1 Knapsack DP table, and a nearest-neighbor TSP heuristic.</p>
+      <div class="module-card__tags"><span>DP</span><span>recursion</span></div>
+    </a>
+  </div>
+</header>
+
+<footer class="site-footer">
+  Built as a learning project to visualize core data structures & algorithms.
+</footer>
+
+<script src="assets/js/common.js"></script>
+<script>
+  // Tiny ambient selection-sort animation on the homepage hero — purely decorative.
+  (function () {
+    const el = document.getElementById('miniBars');
+    if (!el) return;
+    let arr = Array.from({ length: 16 }, () => Math.floor(Math.random() * 85) + 10);
+
+    function render(activeA = -1, activeB = -1, sortedUntil = -1) {
+      el.innerHTML = arr.map((v, i) => {
+        let cls = 'bar';
+        if (i <= sortedUntil) cls += ' sorted';
+        else if (i === activeA || i === activeB) cls += ' swap';
+        return `<div class="${cls}" style="height:${v}%"></div>`;
+      }).join('');
+    }
+
+    async function loop() {
+      while (true) {
+        arr = Array.from({ length: 16 }, () => Math.floor(Math.random() * 85) + 10);
+        render();
+        await new Promise(r => setTimeout(r, 500));
+        for (let i = 0; i < arr.length - 1; i++) {
+          let min = i;
+          for (let j = i + 1; j < arr.length; j++) {
+            render(min, j, i - 1);
+            await new Promise(r => setTimeout(r, 60));
+            if (arr[j] < arr[min]) min = j;
+          }
+          [arr[i], arr[min]] = [arr[min], arr[i]];
+          render(i, min, i);
+          await new Promise(r => setTimeout(r, 60));
+        }
+        render(-1, -1, arr.length - 1);
+        await new Promise(r => setTimeout(r, 1400));
+      }
+    }
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) loop();
+    else render(-1, -1, arr.length - 1);
+  })();
+</script>
+</body>
+</html>

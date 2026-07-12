@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Classic Problems — Algorithm Visualizer</title>
+<link rel="stylesheet" href="../assets/css/main.css" />
+</head>
+<body>
+
+<nav class="nav">
+  <a href="../index.html" class="nav__brand"><span class="nav__brand-mark">A/</span> Algorithm Visualizer</a>
+  <button class="nav__toggle" aria-label="Toggle navigation">☰</button>
+  <div class="nav__links">
+    <a href="../index.html">Home</a>
+    <a href="../sorting/index.html">Sorting</a>
+    <a href="../searching/index.html">Searching</a>
+    <a href="../graph/index.html">Graph</a>
+    <a href="../tree/index.html">Tree</a>
+    <a href="../realworld/index.html" class="active">Classic Problems</a>
+  </div>
+</nav>
+
+<main class="page">
+  <div class="page-header">
+    <span class="eyebrow">// module 05</span>
+    <h1>Classic Problems</h1>
+    <p>Three well-known problems that show off recursion, dynamic programming, and heuristic search.</p>
+  </div>
+
+  <section class="controls">
+    <div class="field">
+      <label for="problemSelect">Problem</label>
+      <select id="problemSelect">
+        <option value="hanoi">Tower of Hanoi</option>
+        <option value="knapsack">0/1 Knapsack (DP)</option>
+        <option value="tsp">Traveling Salesman (heuristic)</option>
+      </select>
+    </div>
+
+    <div class="field" id="hanoiField" style="display:flex;">
+      <label for="hanoiDisks">Number of disks</label>
+      <input type="number" id="hanoiDisks" min="1" max="8" value="4" />
+    </div>
+
+    <div class="field" id="knapsackField" style="display:none; min-width:300px; flex:1;">
+      <label for="knapsackItems">Items (weight-value, comma-separated)</label>
+      <input type="text" id="knapsackItems" value="2-3, 3-4, 4-5, 5-6" />
+    </div>
+    <div class="field" id="knapsackCapacityField" style="display:none;">
+      <label for="knapsackCapacity">Capacity</label>
+      <input type="number" id="knapsackCapacity" min="1" max="40" value="8" />
+    </div>
+
+    <div class="field" id="tspField" style="display:none;">
+      <label for="tspCities">Number of cities</label>
+      <input type="number" id="tspCities" min="3" max="15" value="7" />
+    </div>
+
+    <button id="buildBtn" class="btn-primary">Build / Randomize</button>
+  </section>
+
+  <div class="grid-2">
+    <section class="stage" id="stage" style="min-height:340px; display:flex; align-items:center; justify-content:center; overflow:auto;">
+      <div class="stage-empty">Choose a problem to begin.</div>
+    </section>
+    <div>
+      <div class="log" id="log" style="margin-bottom:14px;"></div>
+      <div class="code-panel">
+        <div class="code-panel__head">algorithm.js</div>
+        <pre id="codeBlock"></pre>
+      </div>
+      <div class="badges" id="badges"></div>
+      <div id="extra" style="margin-top:14px;"></div>
+    </div>
+  </div>
+
+  <section class="controls" style="justify-content: space-between; margin-top:20px;">
+    <div class="btn-row">
+      <button id="backBtn">⏮ Step back</button>
+      <button id="playBtn" class="btn-primary">▶ Play</button>
+      <button id="stepBtn">Step ⏭</button>
+      <button id="resetBtn">⟲ Rebuild</button>
+    </div>
+    <div class="field">
+      <label for="speedRange">Speed</label>
+      <input type="range" id="speedRange" min="0.25" max="4" step="0.25" value="1" />
+    </div>
+    <span class="mono" id="progressLabel" style="color:var(--text-faint); font-size:0.8rem;">Step 0 / 0</span>
+  </section>
+</main>
+
+<footer class="site-footer">Algorithm Visualizer — Classic Problems module</footer>
+
+<script src="../assets/js/common.js"></script>
+<script src="realworld.js"></script>
+</body>
+</html>

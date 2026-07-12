@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Tree Visualizer — Algorithm Visualizer</title>
+<link rel="stylesheet" href="../assets/css/main.css" />
+</head>
+<body>
+
+<nav class="nav">
+  <a href="../index.html" class="nav__brand"><span class="nav__brand-mark">A/</span> Algorithm Visualizer</a>
+  <button class="nav__toggle" aria-label="Toggle navigation">☰</button>
+  <div class="nav__links">
+    <a href="../index.html">Home</a>
+    <a href="../sorting/index.html">Sorting</a>
+    <a href="../searching/index.html">Searching</a>
+    <a href="../graph/index.html">Graph</a>
+    <a href="../tree/index.html" class="active">Tree</a>
+    <a href="../realworld/index.html">Classic Problems</a>
+  </div>
+</nav>
+
+<main class="page">
+  <div class="page-header">
+    <span class="eyebrow">// module 04</span>
+    <h1>Binary Search Tree</h1>
+    <p>Build a BST from a list of values, or reconstruct one from a pair of traversals — then run traversals, search, insert, or delete step by step.</p>
+  </div>
+
+  <section class="controls">
+    <div class="field">
+      <label for="buildMode">Build from</label>
+      <select id="buildMode">
+        <option value="values">List of values</option>
+        <option value="preIn">Preorder + Inorder</option>
+        <option value="postIn">Postorder + Inorder</option>
+      </select>
+    </div>
+    <div class="field" id="nodesField" style="min-width:300px; flex:1;">
+      <label for="nodesInput">Values (comma-separated)</label>
+      <input type="text" id="nodesInput" value="50, 30, 20, 40, 70, 60, 80" />
+    </div>
+    <div class="field" id="preInField" style="display:none; min-width:220px;">
+      <label for="preInput">Preorder</label>
+      <input type="text" id="preInput" value="50,30,20,40,70,60,80" />
+    </div>
+    <div class="field" id="inInField" style="display:none; min-width:220px;">
+      <label for="inInput">Inorder</label>
+      <input type="text" id="inInput" value="20,30,40,50,60,70,80" />
+    </div>
+    <div class="field" id="postInField" style="display:none; min-width:220px;">
+      <label for="postInput">Postorder</label>
+      <input type="text" id="postInput" value="20,40,30,60,80,70,50" />
+    </div>
+    <div class="field" id="inIn2Field" style="display:none; min-width:220px;">
+      <label for="inInput2">Inorder</label>
+      <input type="text" id="inInput2" value="20,30,40,50,60,70,80" />
+    </div>
+    <button id="buildBtn" class="btn-primary">Build tree</button>
+  </section>
+
+  <section class="controls">
+    <div class="field">
+      <label for="opSelect">Operation</label>
+      <select id="opSelect">
+        <optgroup label="Traversals">
+          <option value="pre">Preorder</option>
+          <option value="in">Inorder</option>
+          <option value="post">Postorder</option>
+        </optgroup>
+        <optgroup label="BST operations">
+          <option value="search">Search</option>
+          <option value="insert">Insert</option>
+          <option value="delete">Delete</option>
+        </optgroup>
+      </select>
+    </div>
+    <div class="field" id="keyField" style="display:none;">
+      <label for="keyInput">Key</label>
+      <input type="number" id="keyInput" value="60" />
+    </div>
+    <button id="runBtn" class="btn-primary">Run operation</button>
+    <p id="traversalNote" class="mono" style="display:none; color:var(--text-faint); font-size:0.8rem; margin:0;">Node color shows visit order (green = visited).</p>
+  </section>
+
+  <div class="grid-2">
+    <section class="stage" id="stage" style="min-height:280px; display:flex; align-items:center; justify-content:center; overflow-x:auto;">
+      <div class="stage-empty">Build a tree to see it here.</div>
+    </section>
+    <div>
+      <div class="log" id="log" style="margin-bottom:14px;"></div>
+      <div class="code-panel">
+        <div class="code-panel__head">algorithm.js</div>
+        <pre id="codeBlock"></pre>
+      </div>
+      <div class="badges" id="badges"></div>
+    </div>
+  </div>
+
+  <section class="controls" style="justify-content: space-between; margin-top:20px;">
+    <div class="btn-row">
+      <button id="backBtn">⏮ Step back</button>
+      <button id="playBtn" class="btn-primary">▶ Play</button>
+      <button id="stepBtn">Step ⏭</button>
+      <button id="resetBtn">⟲ Rerun</button>
+    </div>
+    <div class="field">
+      <label for="speedRange">Speed</label>
+      <input type="range" id="speedRange" min="0.25" max="4" step="0.25" value="1" />
+    </div>
+    <span class="mono" id="progressLabel" style="color:var(--text-faint); font-size:0.8rem;">Step 0 / 0</span>
+  </section>
+</main>
+
+<footer class="site-footer">Algorithm Visualizer — Tree module</footer>
+
+<script src="../assets/js/common.js"></script>
+<script src="tree.js"></script>
+</body>
+</html>
